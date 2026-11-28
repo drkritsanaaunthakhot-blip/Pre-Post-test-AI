@@ -164,6 +164,17 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
   @media(max-width:760px){.sidebar .person{padding-right:90px}.sidebar .person strong{font-size:12px;letter-spacing:.3px}.sidebar .person small{font-size:10px}.page-heading{align-items:flex-start}.dashboard-averages strong{font-size:30px}.dash-panel{padding:21px}.dash-panel h2{font-size:17px}.dash-bar-row{grid-template-columns:64px 1fr 55px;gap:8px}.dash-stat strong{font-size:25px}.dash-stat span:not(.icon-box){font-size:11px}}
   @media(max-width:560px){.profile-fields{grid-template-columns:1fr;gap:15px}.unlock-form{flex-direction:column}.dash-stat{gap:9px;padding:15px}.dashboard-stats{gap:12px}.dash-stat .icon-box{width:31px;height:31px}.dash-stat .icon{width:19px;height:19px}.page-heading h1{font-size:21px}.page-heading .eyebrow{font-size:8px}.result-banner h1{font-size:24px}.result-meta{font-size:12px}}
     .full-name-field .field-help{margin-bottom:0}.required-mark{color:#d44552;margin-left:3px}
+  .connection-status,.connection-badge{--connection-color:#0878ed;--connection-bg:#edf7ff;--connection-line:#cce6fa}
+  [data-state="ready"].connection-status,[data-state="ready"].connection-badge{--connection-color:#087d61;--connection-bg:#edf9f4;--connection-line:#bce5d5}
+  [data-state="outdated"].connection-status,[data-state="outdated"].connection-badge,[data-state="setup"].connection-status,[data-state="setup"].connection-badge,[data-state="busy"].connection-status,[data-state="busy"].connection-badge,[data-state="unconfigured"].connection-status,[data-state="unconfigured"].connection-badge{--connection-color:#986007;--connection-bg:#fff8e9;--connection-line:#f1d99c}
+  [data-state="error"].connection-status,[data-state="error"].connection-badge,[data-state="offline"].connection-status,[data-state="offline"].connection-badge{--connection-color:#b13645;--connection-bg:#fff1f3;--connection-line:#f1c9cf}
+  .connection-badge{display:flex;align-items:center;gap:8px;color:var(--connection-color);background:var(--connection-bg);border:1px solid var(--connection-line);border-radius:30px;padding:7px 12px;font-size:12px;white-space:nowrap}.connection-dot{height:7px;width:7px;border-radius:50%;background:currentColor;flex-shrink:0}
+  .connection-status{display:flex;gap:15px;align-items:center;margin:21px 0 0;padding:17px 21px;background:var(--connection-bg);border:1px solid var(--connection-line);border-radius:15px;transition:background .2s,border-color .2s}
+  .connection-symbol{display:grid;place-items:center;flex-shrink:0;width:43px;height:43px;border-radius:12px;background:white;color:var(--connection-color);border:1px solid var(--connection-line)}.connection-symbol .icon{width:23px;height:23px}.connection-copy{flex:1;min-width:0}.connection-label{display:block;font-size:10px;font-weight:700;letter-spacing:1.6px;color:var(--connection-color);margin-bottom:2px}.connection-copy strong{display:block;font-size:15px;color:var(--connection-color);font-weight:600}.connection-copy p{font-size:13px;color:#577087;margin:2px 0}.connection-copy small{display:block;color:#748b9d;font-size:11px}.connection-retry{font-size:13px;min-height:40px;padding:8px 14px;white-space:nowrap}.connection-status[data-state="checking"] .connection-symbol .icon{animation:connection-spin 1.5s linear infinite}@keyframes connection-spin{to{transform:rotate(360deg)}}
+  @media(max-width:1000px){.connection-badge{display:none}}
+  @media(max-width:760px){.connection-status{padding:15px;gap:12px;margin-top:17px;align-items:flex-start}.connection-symbol{width:36px;height:36px;border-radius:10px}.connection-copy strong{font-size:14px}.connection-copy p{font-size:12px}.connection-retry{font-size:12px;padding:8px 11px}}
+  @media(max-width:560px){.connection-status{flex-wrap:wrap}.connection-copy{flex-basis:calc(100% - 50px)}.connection-retry{margin-left:48px;font-size:13px}.connection-copy small{font-size:10px}}
+  @media print{.connection-status,.connection-badge{display:none!important}}
   </style>
 </head>
 <body>
@@ -192,8 +203,13 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
     <header class="topbar">
       <button class="brand" data-action="home" aria-label="AI Phuket หน้าหลัก"><span class="brand-mark"><svg class="icon"><use href="#i-cross"/></svg></span><span><span class="brand-name">AI <b>PHUKET</b></span><span class="brand-sub">PUBLIC HEALTH LEARNING</span></span></button>
       <nav class="nav" aria-label="เมนูหลัก"><button data-action="home" class="active" id="nav-home">หน้าหลัก</button><button data-action="help" class="help-nav">วิธีทำแบบทดสอบ</button><button data-action="history" id="nav-history">Dashboard</button></nav>
-      <span class="offline-tag"><svg class="icon"><use href="#i-shield"/></svg>บันทึกผลลง Google Sheets</span>
+      <span class="connection-badge" id="connection-badge" data-state="checking"><span class="connection-dot" aria-hidden="true"></span><span id="connection-badge-text">กำลังตรวจสอบ…</span></span>
     </header>
+    <section class="connection-status" id="connection-status" data-state="checking" aria-label="สถานะการเชื่อมต่อ Google Sheets" role="status" aria-live="polite" aria-atomic="true" aria-busy="true">
+      <span class="connection-symbol" id="connection-symbol" aria-hidden="true"><svg class="icon"><use href="#i-rounds"/></svg></span>
+      <div class="connection-copy"><span class="connection-label">GOOGLE SHEETS</span><strong id="connection-title">กำลังตรวจสอบการเชื่อมต่อ…</strong><p id="connection-detail">ตรวจสอบ Web App และความพร้อมของชีตก่อนใช้งาน</p><small id="connection-checked">ตรวจสอบอัตโนมัติเมื่อเปิดหน้าเว็บ</small></div>
+      <button class="secondary connection-retry" id="connection-retry" type="button" data-action="check-connection" disabled><svg class="icon"><use href="#i-rounds"/></svg>ตรวจสอบอีกครั้ง</button>
+    </section>
     <div id="storage-warning" class="storage-warning" role="status" hidden>เบราว์เซอร์นี้ไม่อนุญาตให้เก็บคำตอบค้างไว้ เมื่อทำเสร็จโปรดส่งคำตอบลงชีตให้สำเร็จก่อนปิดหน้าเว็บ</div>
     <main id="main">
       <section id="home-view" class="view" aria-label="หน้าหลัก">
@@ -424,6 +440,7 @@ const QUESTIONS = [
   const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   let storageAvailable=true,currentView='home',draft=null,activeResult=null,pendingEntry=null,toastTimer,submitting=false;
   let dashboardData=null,dashboardKey='',dashboardRequest=0;
+  let connectionState='checking',connectionRequest=0;
   const validStudentId = value => typeof value==='string' && /^[A-Z0-9][A-Z0-9-]{2,29}$/.test(value);
   const cleanName = value => typeof value==='string' ? value.trim().replace(/\s+/g,' ') : '';
   const validName = (value,max) => typeof value==='string' && value.length>0 && value.length<=max && !/[\u0000-\u001f\u007f]/.test(value);
@@ -480,6 +497,32 @@ const QUESTIONS = [
   function validBackendURL(){try{const url=new URL(WEB_APP_URL);return url.protocol==='https:'&&url.hostname==='script.google.com'&&url.pathname.endsWith('/exec');}catch(error){return false;}}
   function isGoogleScriptOrigin(origin){try{const url=new URL(origin);return url.protocol==='https:'&&(url.hostname==='script.google.com'||url.hostname==='googleusercontent.com'||url.hostname.endsWith('.googleusercontent.com'));}catch(error){return false;}}
   function apiError(code,message){const error=new Error(message);error.code=code;return error;}
+  function renderConnection(state,title,detail){
+    connectionState=state;const panel=$('connection-status'),badge=$('connection-badge');panel.dataset.state=state;badge.dataset.state=state;panel.setAttribute('aria-busy',String(state==='checking'));
+    $('connection-title').textContent=title;$('connection-detail').textContent=detail;
+    const labels={checking:'กำลังตรวจสอบ…',ready:'เชื่อมต่อ Sheets แล้ว',outdated:'ต้องอัปเดตระบบ',setup:'รอตั้งค่าชีต',unconfigured:'ยังไม่ตั้งค่าการเชื่อมต่อ',offline:'ออฟไลน์',busy:'ระบบกำลังใช้งาน',error:'เชื่อมต่อไม่สำเร็จ'};
+    $('connection-badge-text').textContent=labels[state]||labels.error;$('connection-symbol').innerHTML=icon(state==='checking'?'rounds':state==='ready'?'check':'info');$('connection-retry').disabled=state==='checking'||submitting;
+    if(state!=='checking')$('connection-checked').textContent='ตรวจเมื่อ '+new Intl.DateTimeFormat('th-TH',{timeStyle:'medium',timeZone:'Asia/Bangkok'}).format(new Date())+' · เวลาประเทศไทย';
+  }
+  function connectionError(error){
+    if(['INVALID_DASHBOARD_KEY','ALREADY_SUBMITTED','REQUEST_CONFLICT','INVALID_SUBMISSION'].includes(error.code))return;
+    ++connectionRequest;
+    if(error.code==='OUTDATED_SERVER'||error.code==='INVALID_RESPONSE')renderConnection('outdated','พบ Web App รุ่นเก่า','ยังยืนยันความพร้อมของชีตไม่ได้ กรุณาให้วิทยากรอัปเดตระบบก่อนส่งคำตอบ');
+    else if(error.code==='SETUP_REQUIRED')renderConnection('setup','รอการตั้งค่า Google Sheets','วิทยากรต้องรัน setupSheet รุ่นล่าสุดก่อนเริ่มรับคำตอบ');
+    else if(error.code==='NOT_CONFIGURED')renderConnection('unconfigured','ยังไม่ได้ตั้งค่าการเชื่อมต่อ','กรุณาติดต่อวิทยากรเพื่อตั้งค่าระบบรับคำตอบ');
+    else if(error.code==='OFFLINE')renderConnection('offline','ออฟไลน์ · ยังเชื่อมต่อ Google Sheets ไม่ได้','เชื่อมต่ออินเทอร์เน็ตแล้วตรวจสอบอีกครั้ง คำตอบค้างไว้ยังอยู่ในเครื่อง');
+    else if(error.code==='BUSY')renderConnection('busy','ระบบกำลังรับคำตอบจากผู้ใช้อื่น','กรุณารอสักครู่แล้วกดตรวจสอบอีกครั้ง');
+    else renderConnection('error','เชื่อมต่อ Google Sheets ไม่สำเร็จ',error.code==='TIMEOUT'?'ไม่ได้รับคำยืนยันจากเซิร์ฟเวอร์ กรุณาตรวจอินเทอร์เน็ตแล้วลองอีกครั้ง':error.message||'กรุณาตรวจการเชื่อมต่อแล้วลองอีกครั้ง');
+  }
+  function connectionReady(){
+    if(navigator.onLine===false){connectionError(apiError('OFFLINE',''));return;}
+    ++connectionRequest;renderConnection('ready','เชื่อมต่อ Google Sheets แล้ว','พร้อมรับคำตอบและอ่านข้อมูล Dashboard · ตรวจคะแนนหลังส่ง Post-test');
+  }
+  async function checkConnection(){
+    const request=++connectionRequest;renderConnection('checking','กำลังตรวจสอบการเชื่อมต่อ…','ตรวจสอบ Web App และความพร้อมของชีตก่อนใช้งาน');
+    try{const status=await sendAPI({action:'status'});if(status?.source!=='google-sheets'||status.version!==4||status.grading!=='after-posttest')throw apiError('OUTDATED_SERVER','กรุณาอัปเดต Web App เป็นรุ่นล่าสุด');if(status.ready!==true)throw apiError('SETUP_REQUIRED','กรุณารัน setupSheet ก่อนใช้งาน');if(request===connectionRequest)connectionReady();return {ok:true,status};}
+    catch(error){if(request===connectionRequest)connectionError(error);return {ok:false,error};}
+  }
   function sendAPI(payload){
     if(!validBackendURL())return Promise.reject(apiError('NOT_CONFIGURED','ระบบยังไม่เชื่อมต่อ Google Sheets กรุณาติดต่อวิทยากร คำตอบของคุณยังเก็บไว้ในเครื่อง'));
     if(navigator.onLine===false)return Promise.reject(apiError('OFFLINE','กรุณาเชื่อมต่ออินเทอร์เน็ตแล้วลองอีกครั้ง คำตอบของคุณยังอยู่'));
@@ -499,9 +542,9 @@ const QUESTIONS = [
     if(!draft||submitting||!validAnswers(draft.answers)||!validProfile(draft))return;
     submitting=true;$('confirm-submit').disabled=true;$('confirm-submit').textContent='กำลังบันทึกลงชีต…';$('submit-error').hidden=true;
     const payload={action:'submit',id:draft.id,studentId:draft.studentId,nickname:draft.nickname,fullName:draft.fullName,phase:draft.phase,answers:[...draft.answers],elapsedSeconds:Math.max(0,Math.floor((Date.now()-draft.startedAt)/1000))};
-    try{const status=await sendAPI({action:'status'});if(status?.source!=='google-sheets'||status.version!==4||status.grading!=='after-posttest'||status.ready!==true)throw apiError('INVALID_RESPONSE','กรุณาแจ้งวิทยากรให้ Deploy Code.gs รุ่นล่าสุดก่อนส่งคำตอบ');const response=await sendAPI(payload);if(!validReceipt(response,payload))throw apiError('INVALID_RESPONSE','รูปแบบผลจากเซิร์ฟเวอร์ไม่ตรงกับรุ่นนี้ กรุณาแจ้งวิทยากรตรวจการ Deploy');activeResult={...response,answers:payload.answers};clearDraft();$('review-dialog').close();showResult(activeResult);}
-    catch(error){$('submit-error').textContent=error.message;$('submit-error').hidden=false;saveDraft();}
-    finally{submitting=false;$('confirm-submit').disabled=false;$('confirm-submit').textContent='ยืนยันส่งคำตอบ';}
+    try{const connection=await checkConnection();if(!connection.ok)throw connection.error;const response=await sendAPI(payload);if(!validReceipt(response,payload))throw apiError('INVALID_RESPONSE','รูปแบบผลจากเซิร์ฟเวอร์ไม่ตรงกับรุ่นนี้ กรุณาแจ้งวิทยากรตรวจการ Deploy');connectionReady();activeResult={...response,answers:payload.answers};clearDraft();$('review-dialog').close();showResult(activeResult);}
+    catch(error){connectionError(error);$('submit-error').textContent=error.message;$('submit-error').hidden=false;saveDraft();}
+    finally{submitting=false;$('confirm-submit').disabled=false;$('confirm-submit').textContent='ยืนยันส่งคำตอบ';$('connection-retry').disabled=connectionState==='checking';}
   }
   const dateText=value=>new Intl.DateTimeFormat('th-TH',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Bangkok'}).format(new Date(value));
   const formatScore=value=>typeof value==='number'&&Number.isFinite(value)?Number(value.toFixed(2)).toString():'—';
@@ -518,8 +561,8 @@ const QUESTIONS = [
   async function loadDashboard(){
     const request=++dashboardRequest;dashboardData=null;$('dashboard-people').innerHTML='';$('dashboard-refresh').disabled=true;
     dashboardMessage('กำลังอ่านข้อมูลจาก Google Sheets','Dashboard ใช้ข้อมูลที่บันทึกในชีตจริงเท่านั้น');
-    try{const data=await sendAPI({action:'dashboard',...(dashboardKey?{dashboardKey}: {})});if(request!==dashboardRequest)return;if(!data||data.source!=='google-sheets'||data.version!==4||!data.stats||!Array.isArray(data.modules)||!Array.isArray(data.distribution))throw apiError('INVALID_RESPONSE','กรุณา Deploy Code.gs รุ่นล่าสุดก่อนใช้งาน Dashboard');dashboardData=data;renderDashboard(data);}
-    catch(error){if(request!==dashboardRequest)return;if(error.code==='INVALID_DASHBOARD_KEY')dashboardKey='';dashboardMessage(error.code==='NOT_CONFIGURED'?'รอเชื่อมต่อ Google Sheets':'อ่านข้อมูลไม่สำเร็จ',error.code==='NOT_CONFIGURED'?'Dashboard จะแสดงข้อมูลจากชีตเมื่อเชื่อมต่อเรียบร้อยแล้ว':error.message);$('dashboard-updated').textContent='ยังไม่ได้รับข้อมูลจากชีต';}
+    try{const data=await sendAPI({action:'dashboard',...(dashboardKey?{dashboardKey}: {})});if(request!==dashboardRequest)return;if(!data||data.source!=='google-sheets'||data.version!==4||!data.stats||!Array.isArray(data.modules)||!Array.isArray(data.distribution))throw apiError('INVALID_RESPONSE','กรุณา Deploy Code.gs รุ่นล่าสุดก่อนใช้งาน Dashboard');connectionReady();dashboardData=data;renderDashboard(data);}
+    catch(error){if(request!==dashboardRequest)return;connectionError(error);if(error.code==='INVALID_DASHBOARD_KEY')dashboardKey='';dashboardMessage(error.code==='NOT_CONFIGURED'?'รอเชื่อมต่อ Google Sheets':'อ่านข้อมูลไม่สำเร็จ',error.code==='NOT_CONFIGURED'?'Dashboard จะแสดงข้อมูลจากชีตเมื่อเชื่อมต่อเรียบร้อยแล้ว':error.message);$('dashboard-updated').textContent='ยังไม่ได้รับข้อมูลจากชีต';}
     finally{if(request===dashboardRequest)$('dashboard-refresh').disabled=false;}
   }
   function renderDashboard(data){
@@ -550,6 +593,7 @@ const QUESTIONS = [
       case 'home':showView('home');break;
       case 'help':$('help-dialog').showModal();break;
       case 'history':showView('history');break;
+      case 'check-connection':checkConnection();break;
       case 'refresh-dashboard':loadDashboard();break;
       case 'lock-dashboard':dashboardKey='';dashboardData=null;loadDashboard();break;
       case 'resume':resumeQuiz();break;
@@ -566,8 +610,10 @@ const QUESTIONS = [
   });
   $('review-dialog').addEventListener('cancel',event=>{if(submitting)event.preventDefault();});
   window.addEventListener('beforeunload',event=>{if(submitting||(draft&&!storageAvailable)){event.preventDefault();event.returnValue='';}});
+  window.addEventListener('offline',()=>connectionError(apiError('OFFLINE','')));
+  window.addEventListener('online',()=>checkConnection());
   const storedDraft=readDraft();if(storedDraft&&!storedDraft.studentId&&typeof storedDraft.code==='string')storedDraft.studentId=storedDraft.code;
-  draft=validDraft(storedDraft)?storedDraft:null;renderHome();updateSaveState();setInterval(updateTimer,1000);
+  draft=validDraft(storedDraft)?storedDraft:null;renderHome();updateSaveState();setInterval(updateTimer,1000);checkConnection();
 
   </script>
 </body>
